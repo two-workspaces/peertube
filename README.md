@@ -48,6 +48,17 @@ Notes and limits:
 - Federation works out of the box on the Railway domain; if you attach a custom domain later, set `PEERTUBE_WEBSERVER_HOSTNAME` accordingly **before** federating — the hostname is your instance's federated identity.
 - To send email (user registration, password resets), set the `PEERTUBE_SMTP_*` variables.
 
+### Updating from PeerTube 7.3 to 9.0
+
+Take this update soon: versions before 8.3.2 have critical security holes, and one of them (SQL injection) has been used in attacks since May 2026.
+
+- **Back up the `Postgres` and `peertube` volumes first** (service → Backups). The database is migrated on the first start and PeerTube 7.3 can't be used with it afterwards; going back means restoring both backups.
+- The first start usually takes under a minute, longer on an instance that follows many others. If Railway stops it at the healthcheck, set `RAILWAY_HEALTHCHECK_TIMEOUT_SEC` to `1800` on the `peertube` service and redeploy.
+- Everyone is signed out once. Afterwards check for users, videos and plugins you don't recognise, and for unknown code in Administration → Settings → Customization. If you use remote runners, regenerate their tokens.
+- PeerTube now asks for your password again when you install a plugin, change an administrator or edit custom JavaScript/CSS.
+- Downloads are limited to 5 MB/s in total and 2 MB/s per address (on Railway, several visitors can share one address). Change this with `PEERTUBE_DOWNLOAD_MAX_TOTAL_BYTES_PER_SECOND` and `PEERTUBE_DOWNLOAD_MAX_BYTES_PER_IP_PER_SECOND`. Watching videos is not affected.
+- **Object storage:** PeerTube 9 also puts thumbnails, avatars, torrents and temporary uploads there. They go to your streaming playlists bucket unless you set another one, and your existing files stay where they are. If you relied on the default `captions`, `user-exports` or `original-video-files` buckets, set `PEERTUBE_OBJECT_STORAGE_CAPTIONS_BUCKET_NAME` (and so on) to those names before updating.
+
 ## Why Deploy PeerTube on Railway?
 
 Railway is a singular platform to deploy your infrastructure stack. Railway will host your infrastructure so you don't have to deal with configuration, while allowing you to vertically and horizontally scale it.

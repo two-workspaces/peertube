@@ -1,4 +1,4 @@
-FROM chocobozzz/peertube:v7.3.0-bookworm
+FROM chocobozzz/peertube:v9.0.1
 
 COPY railway-entrypoint.sh /railway-entrypoint.sh
 RUN chmod +x /railway-entrypoint.sh
